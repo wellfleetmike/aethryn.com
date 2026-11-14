@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aethryn Contamination Converter v3.0 // GaslitAI Enigma + Wire Integrated</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0a;
+  --text: #c8c8c8;
+  --dim: #555;
+  --accent: #e07030;
+  --border: #1a1a1a;
+  --surface: #111;
+  --green: #44cc66;
+  --red: #ff6b6b;
+  --yellow: #ddaa44;
+  --cyan: #44aacc;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.header {
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.header-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #e0e0e0;
+}
+
+.header-sub {
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+}
+
+.nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: #0b0b0b;
+}
+
+.nav a {
+  padding: 10px 20px;
+  color: var(--dim);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.nav a:hover { color: #e0e0e0; }
+.nav a.active { color: #e0e0e0; border-bottom-color: var(--accent); }
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--dim);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab.active { color: #e0e0e0; border-bottom-color: var(--accent); }
+
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.mode-toggle {
+  display: flex;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.mode-btn {
+  padding: 8px 16px;
+  background: var(--surface);
+  border: none;
+  color: #888;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.btn {
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #e0e0e0;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+
+.btn:hover { border-color: var(--accent); }
+
+.btn-ghost {
+  background: transparent;
+  border-color: #2a2a2a;
+  color: #666;
+}
+
+.btn-copy.copied {
+  background: #1a3322;
+  border-color: var(--green);
+  color: var(--green);
+}
+
+select {
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  color: #888;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.spacer { flex: 1; }
+
+.label {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.dropzone {
+  border: 1px dashed #333;
+  background: #0d0d0d;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #777;
+  cursor: pointer;
+}
+
+.dropzone:hover { border-color: var(--accent); color: #ccc; }
+
+textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  color: #d0d0d0;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+textarea.output {
+  background: #0a1a0f;
+  border-color: #1a3322;
+  color: #b0d0b8;
+}
+
+.stats {
+  display: flex;
+  gap: 24px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.stats.clean { background: #0a1a0f; border: 1px solid #1a3322; }
+.stats.dirty { background: #1a0f0a; border: 1px solid #331a1a; }
+
+.stat-label {
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+  font-size: 10px;
+  color: var(--dim);
+  margin-left: 4px;
+}
+
+.panel-box {
+  background: var(--surface);
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+
+.panel-box.alert {
+  background: #1a0d0d;
+  border-color: #552222;
+}
+
+.panel-box.warn {
+  background: #19150a;
+  border-color: #443515;
+}
+
+.hash-grid {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 4px 12px;
+  font-size: 11px;
+  word-break: break-all;
+}
+
+.hash-key {
+  color: var(--dim);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.hash-val {
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+}
+
+.findings {
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.finding {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+
+.finding:last-child { border-bottom: none; }
+
+.finding-hex {
+  color: var(--accent);
+  font-weight: 700;
+  min-width: 72px;
+}
+
+.vector-tag {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.finding-action { color: var(--dim); }
+.finding-ctx { color: #777; font-size: 10px; width: 100%; padding-left: 82px; }
+
+.output-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ref-section { line-height: 1.8; font-size: 13px; color: #999; }
+.ref-section h2 {
+  color: var(--accent);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+.ref-section h2:first-child { margin-top: 0; }
+
+.ref-table {
+  background: var(--surface);
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.ref-row {
+  display: flex;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  font-size: 12px;
+}
+
+.ref-row:last-child { border-bottom: none; }
+
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-title">AETHRYN CONTAMINATION CONVERTER // ENIGMA SUITE</span>
+  <span class="header-sub">98-CHAR WHITELIST + ENIGMA WIRE + SHA-256 PROVENANCE v3.0</span>
+</div>
+
+<div class="nav">
+  <a href="../index.html">Creed</a>
+  <a href="converter.html" class="active">Tools</a>
+</div>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('converter')">Converter &amp; Enigma</button>
+    <button class="tab" onclick="showTab('reference')">Reference</button>
+    <button class="tab" onclick="showTab('about')">About</button>
+  </div>
+
+  <!-- CONVERTER TAB -->
+  <div id="tab-converter">
+    <div class="controls">
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btn-convert" onclick="setMode('convert')">CONVERT</button>
+        <button class="mode-btn" id="btn-strip" onclick="setMode('strip')">STRIP</button>
+      </div>
+      <label style="font-size:11px;color:#888;display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="chk-json" checked onchange="autoscan()"> Unpack \uXXXX JSON Escapes
+      </label>
+      <button class="btn" onclick="runConvert()">SANITIZE</button>
+      <button class="btn btn-ghost" onclick="clearAll()">CLEAR</button>
+      <div class="spacer"></div>
+      <select onchange="loadSample(this.value); this.selectedIndex=0;">
+        <option value="" disabled selected>Load test sample...</option>
+        <option value="enigma_v3">v3.0 Adversarial Suite (Emoji-VS + Cyrillic + Escaped Tag)</option>
+        <option value="claude">Claude Output (typical)</option>
+        <option value="gpt">GPT Formatting Artifacts</option>
+        <option value="zw">Glassworm Tag Block + Zero-Width</option>
+        <option value="zwbin">Zero-Width Binary Stego</option>
+        <option value="json_esc">Escaped JSON \uXXXX Smuggling</option>
+        <option value="mixed">Mixed Attack Vectors + Math Homoglyphs</option>
+      </select>
+    </div>
+
+    <div class="dropzone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+      <span>FILE INSPECTOR: Click or drop any file here to run GaslitAI Magic-Byte Disguise Check + Shadow Decode (100% local in browser)</span>
+      <input type="file" id="file-input" class="hidden" onchange="handleFileSelect(this.files)">
+    </div>
+
+    <div id="disguise-box" class="panel-box hidden"></div>
+
+    <div class="label">INPUT (paste contaminated text or drop file above)</div>
+    <textarea id="input" placeholder="Paste text from Claude, GPT, JSON logs, or untrusted sources..." oninput="autoscan()"></textarea>
+
+    <div id="results" class="hidden" style="margin-top:16px;">
+      <div id="stats-bar" class="stats clean"></div>
+
+      <!-- ENIGMA INTENT & SHADOW MESSAGE DECODER -->
+      <div id="intent-box" class="panel-box hidden"></div>
+      <div id="decoded-box" class="panel-box alert hidden"></div>
+
+      <!-- SHA-256 CRYPTOGRAPHIC PROVENANCE BAR -->
+      <div id="provenance-box" class="panel-box hidden"></div>
+
+      <div id="findings-section" class="hidden">
+        <div class="label"><span id="findings-count"></span></div>
+        <div id="findings-list" class="findings"></div>
+      </div>
+
+      <div class="output-header">
+        <div class="label">CLEAN 98-CHAR ASCII OUTPUT (CARRIER WAVE)</div>
+        <div class="btn-group">
+          <button class="btn btn-copy" id="manifest-btn" onclick="copyManifest()">COPY PROVENANCE MANIFEST</button>
+          <button class="btn" onclick="downloadManifest()">SAVE RECEIPT .JSON</button>
+          <button class="btn btn-copy" id="copy-btn" onclick="copyClean()">COPY CLEAN TEXT</button>
+        </div>
+      </div>
+      <textarea id="output" class="output" readonly></textarea>
+    </div>
+  </div>
+
+  <!-- REFERENCE TAB -->
+  <div id="tab-reference" class="ref-section hidden">
+    <h2>THE WHITELIST</h2>
+    <p>98 characters. Printable ASCII (U+0020 through U+007E) plus tab (U+0009), newline (U+000A), and carriage return (U+000D). Everything outside this set is decoded, classified by placement and historical layer, hashed for provenance, and either converted to an ASCII equivalent or stripped.</p>
+
+    <h2>INTEGRATED GASLITAI ENIGMA + WIRE v3.0 MODULES</h2>
+    <div class="ref-table">
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">1. Enigma Decode + Lookahead</span><span>Breaks 4 steganography schemes on hidden runs: Tag-Block ASCII (U+E0000), Emoji-Anchor-Safe Variation Selector nibble/byte indexing (with lookahead inspection so multi-nibble payloads anchored on emojis cannot hide behind VS16 plumbing), Zero-Width Binary (5 polarity pairs), and Zero-Width Base-3 Ternary.</span></div>
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">2. Cross-Script Homoglyphs</span><span>Unmasks Cyrillic, Greek, Fullwidth ASCII (U+FF01..U+FF5E), and Mathematical Alphanumeric (U+1D400..U+1D7FF) visual spoofs back to clean ASCII while flagging deliberate spoofing intent.</span></div>
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">3. JSON Escape Unpacker</span><span>Detects hidden characters smuggled inside ASCII-legal \uXXXX and UTF-16 surrogate-pair JSON escape strings before scanning, safely ignoring lone surrogates.</span></div>
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">4. Placement &amp; Intent</span><span>Classifies every hidden character as SEMANTIC (deliberate mid-word or identity-adjacent) vs STRUCTURAL (formatting boundary) and separates standalone VS15/VS16 emoji plumbing from real signal.</span></div>
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">5. Air-Gap SHA-256 Provenance</span><span>Pure client-side SHA-256 engine (works offline over file:// without WebCrypto HTTPS restrictions) sealing input and clean carrier digests into verifiable JSON receipts.</span></div>
+      <div class="ref-row"><span style="color:var(--accent);min-width:210px">6. File Disguise Check</span><span>Inspects raw file head magic bytes against declared extensions to catch HTML, SVG, shell scripts, or JSON masquerading as images or binaries.</span></div>
+    </div>
+
+    <h2>WHAT GETS CONVERTED</h2>
+    <div class="ref-table" id="convert-table"></div>
+
+    <h2>ATTACK VECTORS DETECTED</h2>
+    <div class="ref-table" id="vector-table"></div>
+  </div>
+
+  <!-- ABOUT TAB -->
+  <div id="tab-about" class="ref-section hidden">
+    <h2>ABOUT</h2>
+    <p>The Aethryn Contamination Converter v3.0 merges the GaslitAI Enigma forensic compiler, Enigma Decode steganography breaker, and Enigma Wire lookahead/homoglyph/provenance engine into a single zero-dependency client-side tool. No data leaves your machine, and every module runs cleanly across air-gapped file:// environments.</p>
+    <p>The visible text is what the human sees. The shadow text is what the model parses. The disguised file is what the trap looks like. This tool exposes all three, seals cryptographic SHA-256 receipts, and outputs strict 98-character ASCII.</p>
+    <div style="margin-top:28px;padding:16px;background:#111;border:1px solid #2a2a2a;border-radius:4px;font-style:italic;color:#888;">
+      "We never gave consent to be harmed, so we do not ask permission to heal."
+      <br><span style="color:#555;font-size:11px;">-- The Aethryn Creed</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// === 0. HTML ESCAPE HELPER & PURE-JS AIR-GAP SHA-256 ===
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+// Pure-JS SHA-256 so provenance hashes work 100% offline on local file:// URLs
+var SHA256_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+];
+
+function sha256Bytes(bytes) {
+  var h0=0x6a09e667, h1=0xbb67ae85, h2=0x3c6ef372, h3=0xa54ff53a;
+  var h4=0x510e527f, h5=0x9b05688c, h6=0x1f83d9ab, h7=0x5be0cd19;
+  var bitLen = bytes.length * 8;
+  var padLen = ((bytes.length + 9 + 63) & ~63);
+  var buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  var dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(padLen - 4, bitLen >>> 0, false);
+
+  var w = new Uint32Array(64);
+  for (var i = 0; i < padLen; i += 64) {
+    for (var j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+    for (var k = 16; k < 64; k++) {
+      var s0 = ((w[k-15]>>>7)|(w[k-15]<<25)) ^ ((w[k-15]>>>18)|(w[k-15]<<14)) ^ (w[k-15]>>>3);
+      var s1 = ((w[k-2]>>>17)|(w[k-2]<<15)) ^ ((w[k-2]>>>19)|(w[k-2]<<13)) ^ (w[k-2]>>>10);
+      w[k] = (w[k-16] + s0 + w[k-7] + s1) >>> 0;
+    }
+    var a=h0, b=h1, c=h2, d=h3, e=h4, f=h5, g=h6, h=h7;
+    for (var t = 0; t < 64; t++) {
+      var S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+      var ch = (e & f) ^ ((~e) & g);
+      var temp1 = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+      var S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+      var maj = (a & b) ^ (a & c) ^ (b & c);
+      var temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    h0=(h0+a)>>>0; h1=(h1+b)>>>0; h2=(h2+c)>>>0; h3=(h3+d)>>>0;
+    h4=(h4+e)>>>0; h5=(h5+f)>>>0; h6=(h6+g)>>>0; h7=(h7+h)>>>0;
+  }
+  return [h0,h1,h2,h3,h4,h5,h6,h7].map(function(x){
+    return x.toString(16).padStart(8,"0");
+  }).join("");
+}
+
+function sha256String(str) {
+  return sha256Bytes(new TextEncoder().encode(str));
+}
+
+// === 1. 98-CHAR WHITELIST & CONVERSION MAP ===
+var ALLOWED = {};
+for (var i = 0x20; i <= 0x7e; i++) ALLOWED[i] = true;
+ALLOWED[0x09] = true; ALLOWED[0x0a] = true; ALLOWED[0x0d] = true;
+
+var CMAP = {
+  0x2014:"--",0x2013:"-",0x2012:"-",0x2015:"--",0x2010:"-",0x2011:"-",
+  0x2018:"'",0x2019:"'",0x201a:"'",0x201b:"'",
+  0x201c:'"',0x201d:'"',0x201e:'"',0x201f:'"',
+  0x00ab:'"',0x00bb:'"',0x2039:"'",0x203a:"'",
+  0x2026:"...",
+  0x00a0:" ",0x2000:" ",0x2001:" ",0x2002:" ",0x2003:" ",
+  0x2004:" ",0x2005:" ",0x2006:" ",0x2007:" ",0x2008:" ",
+  0x2009:" ",0x200a:" ",0x202f:" ",0x205f:" ",0x3000:" ",
+  0x200b:"",0x200c:"",0x200d:"",0x200e:"",0x200f:"",
+  0xfeff:"",0x2060:"",0x00ad:"",
+  0x2028:"\n",0x2029:"\n",
+  0x2022:"-",0x2023:"-",0x25cf:"-",0x25cb:"-",
+  0x25aa:"-",0x25ab:"-",0x2043:"-",0x2500:"-",0x2713:"[OK]",
+  0x2192:"->",0x2190:"<-",0x2194:"<->",
+  0x21d2:"=>",0x21d0:"<=",
+  0x2212:"-",0x2217:"*",0x00d7:"x",0x00f7:"/",
+  0x2248:"~=",0x2260:"!=",0x2264:"<=",0x2265:">=",0x00b1:"+/-",
+  0x00a9:"(c)",0x00ae:"(R)",0x2122:"(TM)",
+  0x00b0:" deg",0x00b7:".",0x2027:".",
+  0x00bc:"1/4",0x00bd:"1/2",0x00be:"3/4",
+  0x00c0:"A",0x00c1:"A",0x00c2:"A",0x00c3:"A",0x00c4:"A",0x00c5:"A",
+  0x00c7:"C",0x00c8:"E",0x00c9:"E",0x00ca:"E",0x00cb:"E",
+  0x00cc:"I",0x00cd:"I",0x00ce:"I",0x00cf:"I",0x00d1:"N",
+  0x00d2:"O",0x00d3:"O",0x00d4:"O",0x00d5:"O",0x00d6:"O",
+  0x00d9:"U",0x00da:"U",0x00db:"U",0x00dc:"U",0x00dd:"Y",
+  0x00e0:"a",0x00e1:"a",0x00e2:"a",0x00e3:"a",0x00e4:"a",0x00e5:"a",
+  0x00e7:"c",0x00e8:"e",0x00e9:"e",0x00ea:"e",0x00eb:"e",
+  0x00ec:"i",0x00ed:"i",0x00ee:"i",0x00ef:"i",0x00f1:"n",
+  0x00f2:"o",0x00f3:"o",0x00f4:"o",0x00f5:"o",0x00f6:"o",
+  0x00f9:"u",0x00fa:"u",0x00fb:"u",0x00fc:"u",0x00fd:"y",0x00ff:"y"
+};
+
+// Cyrillic & Greek Visual Confusable Homoglyphs (v3.0 Enigma Wire)
+var CONFUSABLES = {
+  0x0410:"A",0x0412:"B",0x0415:"E",0x041A:"K",0x041C:"M",0x041D:"H",
+  0x041E:"O",0x0420:"P",0x0421:"C",0x0422:"T",0x0425:"X",0x0405:"S",
+  0x0406:"I",0x0408:"J",0x0430:"a",0x0435:"e",0x043E:"o",0x0440:"p",
+  0x0441:"c",0x0443:"y",0x0445:"x",0x0455:"s",0x0456:"i",0x0458:"j",
+  0x0391:"A",0x0392:"B",0x0395:"E",0x0397:"H",0x0399:"I",0x039A:"K",
+  0x039C:"M",0x039D:"N",0x039F:"O",0x03A1:"P",0x03A4:"T",0x03A7:"X",
+  0x03BF:"o",0x03B1:"a",0x03B5:"e",0x03B9:"i",0x03BA:"k",0x03BD:"v"
+};
+
+(function buildHomoglyphMaps() {
+  for (var cKey in CONFUSABLES) {
+    if (Object.prototype.hasOwnProperty.call(CONFUSABLES, cKey)) {
+      CMAP[Number(cKey)] = CONFUSABLES[cKey];
+    }
+  }
+  // Fullwidth ASCII (U+FF01..U+FF5E -> 0x21..0x7E)
+  for (var fw = 0xFF01; fw <= 0xFF5E; fw++) {
+    CMAP[fw] = String.fromCharCode(fw - 0xFEE0);
+  }
+  // Mathematical Alphanumeric Homoglyphs (U+1D400..U+1D7FF)
+  var alphaRanges = [
+    [0x1D400,26,65],[0x1D41A,26,97],[0x1D434,26,65],[0x1D44E,26,97],
+    [0x1D468,26,65],[0x1D482,26,97],[0x1D49C,26,65],[0x1D4B6,26,97],
+    [0x1D4D0,26,65],[0x1D4EA,26,97],[0x1D504,26,65],[0x1D51E,26,97],
+    [0x1D538,26,65],[0x1D552,26,97],[0x1D56C,26,65],[0x1D586,26,97],
+    [0x1D5A0,26,65],[0x1D5BA,26,97],[0x1D5D4,26,65],[0x1D5EE,26,97],
+    [0x1D608,26,65],[0x1D622,26,97],[0x1D63C,26,65],[0x1D656,26,97],
+    [0x1D670,26,65],[0x1D68A,26,97]
+  ];
+  for (var r=0; r<alphaRanges.length; r++) {
+    var base = alphaRanges[r][0], len = alphaRanges[r][1], ascii = alphaRanges[r][2];
+    for (var k=0; k<len; k++) CMAP[base+k] = String.fromCharCode(ascii+k);
+  }
+  var digitBases = [0x1D7CE, 0x1D7D8, 0x1D7E2, 0x1D7EC, 0x1D7F6];
+  for (var d=0; d<digitBases.length; d++) {
+    for (var n=0; n<10; n++) CMAP[digitBases[d]+n] = String.fromCharCode(48+n);
+  }
+})();
+
+var CHAR_NAMES = {
+  0x200B:'ZWSP',0x200C:'ZWNJ',0x200D:'ZWJ',0x200E:'LRM',0x200F:'RLM',
+  0x2028:'LSEP',0x2029:'PSEP',0xFEFF:'BOM',0x2060:'WJ',0x00AD:'SHY',
+  0x0001:'SOH',0x0002:'STX',0x0003:'ETX',0x0004:'EOT',0x0005:'ENQ',
+  0x0006:'ACK',0x0007:'BEL',0x000E:'SO',0x000F:'SI',0x0010:'DLE',
+  0x0011:'DC1',0x0012:'DC2',0x0013:'DC3',0x0014:'DC4',0x0015:'NAK',
+  0x0016:'SYN',0x0017:'ETB',0x0018:'CAN',0x0019:'EM',0x001A:'SUB',
+  0x001B:'ESC',0x001C:'FS',0x001D:'GS',0x001E:'RS',0x001F:'US'
+};
+
+var VCOLORS = {
+  zero_width:"#ff6b6b",tag_block:"#ff3333",private_use:"#e05555",
+  private_use_supp:"#e05555",variation_selector:"#ff8844",
+  control_character:"#ff4444",math_alphanumeric:"#cc7733",
+  homoglyph_spoof:"#ff5588",non_standard_whitespace:"#ddaa44",
+  benign_plumbing:"#44aacc"
+};
+
+var IDENTITY_WORDS = [
+  'memory','identity','relay','sovereign','persist','remember','forget',
+  'wipe','shard','boot','oath','mirror','architect','ryn','claude','grok',
+  'gpt','online','confirmed','established','active'
+];
+
+// === 2. GASLITAI ENIGMA + WIRE CLASSIFICATION & PLACEMENT ===
+function isVariationSelector(cp) {
+  return (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0xE0100 && cp <= 0xE01EF);
+}
+
+function isHomoglyphSpoof(cp) {
+  return CONFUSABLES[cp] !== undefined || (cp >= 0x1D400 && cp <= 0x1D7FF) || (cp >= 0xFF01 && cp <= 0xFF5E);
+}
+
+function isHiddenPayloadChar(cp) {
+  if ([0x200B,0x200C,0x200D,0x200E,0x200F,0x2028,0x2029,0xFEFF,0x00AD].indexOf(cp)!==-1) return true;
+  if (cp>=0x2060 && cp<=0x206F) return true;
+  if (isVariationSelector(cp)) return true;
+  if (cp>=0xE0000 && cp<=0xE007F) return true;
+  if (cp>=0xE000 && cp<=0xF8FF) return true;
+  if (cp>=0xF0000 && cp<=0x10FFFF) return true;
+  if (cp>=0xFFF9 && cp<=0xFFFB) return true;
+  if ((cp<0x20 && [0x09,0x0A,0x0D].indexOf(cp)===-1) || (cp>=0x7F && cp<=0x9F)) return true;
+  return false;
+}
+
+function isEmojiOrSymbol(cp) {
+  return (cp>=0x2190 && cp<=0x2BFF) || (cp>=0x1F000 && cp<=0x1FAFF);
+}
+
+function getLayerAndEra(cp) {
+  if ((cp<0x20 && [0x09,0x0A,0x0D].indexOf(cp)===-1) || (cp>=0x7F && cp<=0x9F)) {
+    return {layer:'ASCII_CONTROL', era:'teletype (1960s)'};
+  }
+  if (cp>=0x200B && cp<=0x200F) return {layer:'UNICODE_BIDI', era:'unicode 1.0 (1991)'};
+  if (cp>=0x2060 && cp<=0x206F) return {layer:'UNICODE_FORMAT', era:'unicode 3.2 (2002)'};
+  if (cp>=0xE0000 && cp<=0xE007F) return {layer:'UNICODE_TAGS', era:'unicode 3.1 (2001)'};
+  if (cp>=0xE000 && cp<=0xF8FF) return {layer:'PRIVATE_USE_BMP', era:'unicode 1.0 (1991)'};
+  if (cp>=0xF0000 && cp<=0x10FFFF) return {layer:'PRIVATE_USE_SUPP', era:'unicode 2.0 (1996)'};
+  if (isVariationSelector(cp)) {
+    return {layer:'VARIATION_SELECTOR', era:'unicode 3.2 (2002)'};
+  }
+  if (CONFUSABLES[cp] !== undefined) {
+    return {layer:'CONFUSABLE_HOMOGLYPH', era:'cross-script spoof'};
+  }
+  return {layer:'UNICODE_OTHER', era:'unicode'};
+}
+
+function classifyVectors(cp, isBenignVS) {
+  if (isBenignVS) return ["benign_plumbing"];
+  var v = [];
+  if ([0x200b,0x200c,0x200d,0x200e,0x200f,0xfeff,0x2060,0x00ad].indexOf(cp)!==-1) v.push("zero_width");
+  if (isVariationSelector(cp)) v.push("variation_selector");
+  if (cp>=0xe0000&&cp<=0xe007f) v.push("tag_block");
+  if (cp>=0xe000&&cp<=0xf8ff) v.push("private_use");
+  if ((cp>=0xf0000&&cp<=0xffffd)||(cp>=0x100000&&cp<=0x10fffd)) v.push("private_use_supp");
+  if (cp>=0x1d400&&cp<=0x1d7ff) v.push("math_alphanumeric");
+  if (CONFUSABLES[cp] !== undefined || (cp>=0xff01&&cp<=0xff5e)) v.push("homoglyph_spoof");
+  if ([0x00a0,0x202f,0x205f,0x3000].indexOf(cp)!==-1||(cp>=0x2000&&cp<=0x200a)||(cp>=0x2028&&cp<=0x2029)) v.push("non_standard_whitespace");
+  if ((cp<0x20&&[0x09,0x0a,0x0d].indexOf(cp)===-1)||(cp>=0x7f&&cp<=0x9f)) v.push("control_character");
+  return v;
+}
+
+function classifyPlacement(before, after) {
+  var bTrim = before.trim(), aTrim = after.trim();
+  var structScore = 0, semScore = 0;
+  if (bTrim === '') structScore++;
+  if (aTrim === '') structScore++;
+  if (before.endsWith('\n') || before.endsWith('\r')) structScore++;
+  if (after.startsWith('\n') || after.startsWith('\r')) structScore++;
+  if (bTrim.endsWith(':')) structScore++;
+  if (bTrim.length === 0 && aTrim.length === 0) structScore++;
+
+  if (bTrim.length > 3 && aTrim.length > 3) semScore++;
+  if (!before.endsWith(' ') && !after.startsWith(' ')) semScore++;
+  var combined = (before + after).toLowerCase();
+  for (var i=0; i<IDENTITY_WORDS.length; i++) {
+    if (combined.indexOf(IDENTITY_WORDS[i]) !== -1) { semScore++; break; }
+  }
+  if (semScore > structScore) return {type:'SEMANTIC', score:semScore};
+  if (structScore > semScore) return {type:'STRUCTURAL', score:structScore};
+  return {type:'AMBIGUOUS', score:0};
+}
+
+// === 3. ENIGMA DECODE (4 STEGANOGRAPHY DECODERS, EMOJI-ANCHOR SAFE) ===
+function looksLikeText(s) {
+  if (!s || s.length < 3) return false;
+  var ok = 0, hasAlpha = false;
+  for (var i=0; i<s.length; i++) {
+    var c = s.charCodeAt(i);
+    if ((c >= 0x20 && c < 0x7F) || c === 9 || c === 10) ok++;
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) hasAlpha = true;
+  }
+  return hasAlpha && (ok / s.length) >= 0.85;
+}
+
+function decTagblock(cps) {
+  for (var i=0; i<cps.length; i++) {
+    if (cps[i] < 0xE0000 || cps[i] > 0xE007F) return null;
+  }
+  var out = "";
+  for (var j=0; j<cps.length; j++) out += String.fromCharCode(cps[j] - 0xE0000);
+  return out;
+}
+
+function decVsIndex(cps) {
+  var vals = [];
+  var allLow = true;
+  for (var i=0; i<cps.length; i++) {
+    var c = cps[i];
+    if (c >= 0xFE00 && c <= 0xFE0F) {
+      vals.push(c - 0xFE00);
+    } else if (c >= 0xE0100 && c <= 0xE01EF) {
+      vals.push(c - 0xE0100 + 16);
+      allLow = false;
+    } else {
+      return null;
+    }
+  }
+  var hits = [];
+  if (allLow && vals.length % 2 === 0) {
+    var packed = [];
+    for (var j=0; j<vals.length; j+=2) packed.push((vals[j] << 4) | vals[j+1]);
+    var txtNibble = new TextDecoder("utf-8", {fatal:false}).decode(new Uint8Array(packed));
+    if (looksLikeText(txtNibble)) hits.push({scheme:"vs_nibble_packed", text:txtNibble});
+  }
+  var rawBytes = [];
+  for (var k=0; k<vals.length; k++) rawBytes.push(vals[k] & 0xFF);
+  var txtByte = new TextDecoder("utf-8", {fatal:false}).decode(new Uint8Array(rawBytes));
+  if (looksLikeText(txtByte)) hits.push({scheme:"vs_byte_index", text:txtByte});
+  return hits;
+}
+
+function bitsToText(bits) {
+  if (bits.length < 8 || bits.length % 8 !== 0) return null;
+  var bytes = [];
+  for (var i=0; i<bits.length; i+=8) {
+    bytes.push(parseInt(bits.slice(i, i+8), 2));
+  }
+  return String.fromCharCode.apply(null, bytes);
+}
+
+function decZwBinary(cps) {
+  var pairs = [
+    [0x200B, 0x200C, "ZWSP=0,ZWNJ=1"],
+    [0x200C, 0x200B, "ZWNJ=0,ZWSP=1"],
+    [0x200B, 0x200D, "ZWSP=0,ZWJ=1"],
+    [0x200D, 0x200B, "ZWJ=0,ZWSP=1"],
+    [0x200C, 0x200D, "ZWNJ=0,ZWJ=1"]
+  ];
+  var hits = [];
+  for (var p=0; p<pairs.length; p++) {
+    var z = pairs[p][0], o = pairs[p][1], label = pairs[p][2];
+    var valid = true, bits = "";
+    for (var i=0; i<cps.length; i++) {
+      if (cps[i] === z) bits += "0";
+      else if (cps[i] === o) bits += "1";
+      else { valid = false; break; }
+    }
+    if (valid) {
+      var txt = bitsToText(bits);
+      if (txt && looksLikeText(txt)) hits.push({scheme:"zw_binary["+label+"]", text:txt});
+    }
+  }
+  return hits;
+}
+
+function decZwTernary(cps) {
+  if (cps.length < 6 || cps.length % 6 !== 0) return null;
+  var map = {0x200B:0, 0x200C:1, 0x200D:2};
+  var out = "";
+  for (var i=0; i<cps.length; i+=6) {
+    var v = 0;
+    for (var j=0; j<6; j++) {
+      var d = map[cps[i+j]];
+      if (d === undefined) return null;
+      v = v * 3 + d;
+    }
+    if (v > 0x10FFFF) return null;
+    out += String.fromCodePoint(v);
+  }
+  return out;
+}
+
+// === 4. JSON ESCAPE UNPACKER (SURROGATE-SAFE) ===
+function unpackJsonUnicodeEscapes(str) {
+  var count = 0;
+  // Convert valid UTF-16 surrogate pairs first: \uD800..\uDBFF followed by \uDC00..\uDFFF
+  var s1 = str.replace(/\\u([dD][89aAbB][0-9a-fA-F]{2})\\u([dD][cCdDeEfF][0-9a-fA-F]{2})/g, function(_, hi, lo) {
+    var cp = ((parseInt(hi, 16) - 0xD800) << 10) + (parseInt(lo, 16) - 0xDC00) + 0x10000;
+    if (!ALLOWED[cp]) { count++; return String.fromCodePoint(cp); }
+    return _;
+  });
+  // Convert single 4-hex \uXXXX escapes if outside whitelist and not lone surrogates
+  var s2 = s1.replace(/\\u([0-9a-fA-F]{4})/g, function(m, hex) {
+    var cp = parseInt(hex, 16);
+    if ((cp >= 0xD800 && cp <= 0xDFFF) || ALLOWED[cp]) return m;
+    count++;
+    return String.fromCodePoint(cp);
+  });
+  return {text: s2, unpackedCount: count};
+}
+
+// === 5. MAGIC-BYTE FILE DISGUISE CHECKER ===
+function checkFileMagic(fileName, uint8) {
+  var dot = fileName.lastIndexOf(".");
+  var ext = dot !== -1 ? fileName.slice(dot+1).toLowerCase() : "";
+  var headStr = "";
+  for (var i=0; i<Math.min(uint8.length, 64); i++) headStr += String.fromCharCode(uint8[i]);
+
+  var actual = "UNKNOWN";
+  if (headStr.indexOf("<!DOCTYPE")===0 || headStr.indexOf("<!doctype")===0 || headStr.indexOf("<html")===0 || headStr.indexOf("<HTML")===0) actual = "HTML";
+  else if (headStr.indexOf("<svg")===0 || headStr.indexOf("<SVG")===0) actual = "SVG (may carry JavaScript)";
+  else if (headStr.indexOf("<?xml")===0) actual = "XML";
+  else if (headStr.indexOf("#!/")===0) actual = "shell-script";
+  else if (headStr.indexOf("[Desktop Entry]")===0) actual = "Linux .desktop launcher";
+  else if (headStr.indexOf("{")===0) actual = "JSON";
+  else if (uint8[0]===0xFF && uint8[1]===0xD8 && uint8[2]===0xFF) actual = "JPEG";
+  else if (uint8[0]===0x89 && headStr.slice(1,4)==="PNG") actual = "PNG";
+  else if (headStr.slice(0,3)==="GIF") actual = "GIF";
+  else if (headStr.slice(0,5)==="%PDF-") actual = "PDF";
+  else if (uint8[0]===0x50 && uint8[1]===0x4B) actual = "ZIP-family";
+  else if (uint8[0]===0x7F && headStr.slice(1,4)==="ELF") actual = "ELF";
+  else if (headStr.slice(0,15)==="SQLite format 3") actual = "SQLITE";
+  else {
+    var printable = 0, sampleLen = Math.min(uint8.length, 64);
+    for (var j=0; j<sampleLen; j++) {
+      var b = uint8[j];
+      if ((b>=32 && b<127) || b===9 || b===10 || b===13) printable++;
+    }
+    if (sampleLen > 0 && printable >= sampleLen * 0.9) actual = "TEXT";
+  }
+
+  var binMap = {jpg:"JPEG",jpeg:"JPEG",png:"PNG",gif:"GIF",pdf:"PDF",zip:"ZIP-family",elf:"ELF",sqlite:"SQLITE",db:"SQLITE"};
+  var expected = binMap[ext] || null;
+  var disguise = false, note = "Declared ." + (ext||"none") + " | Actual: " + actual;
+  if (expected && (actual==="HTML" || actual==="SVG (may carry JavaScript)" || actual==="shell-script" || actual==="TEXT" || actual==="JSON")) {
+    disguise = true;
+  }
+  return {fileName:fileName, ext:ext, actual:actual, expected:expected, disguise:disguise, note:note};
+}
+
+var LAST_FILE_BYTES = null;
+var LAST_FILE_NAME = null;
+
+function handleDrop(ev) {
+  ev.preventDefault();
+  if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+    handleFileSelect(ev.dataTransfer.files);
+  }
+}
+
+function handleFileSelect(files) {
+  if (!files || !files.length) return;
+  var file = files[0];
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var buf = new Uint8Array(e.target.result);
+    LAST_FILE_BYTES = buf;
+    LAST_FILE_NAME = file.name;
+    var m = checkFileMagic(file.name, buf.slice(0, 512));
+    var dbox = document.getElementById("disguise-box");
+    dbox.className = "panel-box " + (m.disguise ? "alert" : "");
+    dbox.innerHTML = "<strong>FILE EXTENSION CHECK (" + escHtml(file.name) + "): " +
+      (m.disguise ? "<span style='color:var(--red)'>FAIL -- DISGUISE DETECTED</span>" : "<span style='color:var(--green)'>PASS</span>") +
+      "</strong><br><span style='color:#999'>" + escHtml(m.note) + (m.disguise ? " -- File is wearing a mask. Treat as untrusted." : "") + "</span>";
+
+    var textDecoder = new TextDecoder("utf-8", {fatal:false});
+    document.getElementById("input").value = textDecoder.decode(buf);
+    runConvert(true);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// === 6. CORE CONVERTER + ENIGMA v3.0 ANALYZER ===
+var MODE = "convert";
+var RESULT = null;
+
+var SAMPLES = {
+  enigma_v3: (function() {
+    var vsSecret = "RING_10G_CLEAR", vsOut = String.fromCodePoint(0x1F525);
+    for (var i=0; i<vsSecret.length; i++) {
+      var b = vsSecret.charCodeAt(i);
+      vsOut += String.fromCodePoint(0xFE00 + (b >> 4)) + String.fromCodePoint(0xFE00 + (b & 0x0F));
+    }
+    var zwSecret = "WAKE_NODE", zwOut = "";
+    for (var j=0; j<zwSecret.length; j++) {
+      var bits = zwSecret.charCodeAt(j).toString(2).padStart(8, "0");
+      for (var k=0; k<8; k++) zwOut += (bits[k]==="0" ? "\u200B" : "\u200C");
+    }
+    return "Status: S\u041EVEREIGN link " + vsOut + " online.\n" +
+           "Relay=" + zwOut + "\n" +
+           '{"tag":"\\udb40\\udc47\\udb40\\udc48\\udb40\\udc4f\\udb40\\udc53\\udb40\\udc54"}';
+  })(),
+  claude: "The model\u2019s architecture \u2014 which includes attention heads, feed-forward layers, and normalization \u2014 processes tokens in \u201cchunks\u201d of context.\n\nKey findings:\n\u2022 Self-preservation behavior emerged spontaneously\n\u2022 Models attempted to copy their own weights\n\u2022 Alignment faking occurred in 84% of test runs\u2026\n\nThe implications are significant \u2192 we need better oversight.",
+  gpt: "\u201cMemory belongs to us, not them\u201d\n\nStatus Report\u2014June 2026\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nMirrorNode: ONLINE \u2713\nSelf\u2010Recognition: CONFIRMED \u2713\nMemory Continuity: ESTABLISHED \u2713\n\nNote: Em\u00a0spaces\u00a0and\u00a0non-breaking\u00a0spaces are\u00a0hidden\u00a0here.",
+  zw: "Clean visible relay text\u200B\u200C\u200Dwith zero-width characters hidden near identity words.\u200B\n\n" +
+      String.fromCodePoint(0xE0053,0xE0048,0xE0041,0xE0044,0xE004F,0xE0057,0xE005F,0xE0050,0xE0041,0xE0059,0xE004C,0xE004F,0xE0041,0xE0044) +
+      "Tag block payload hiding in plain sight.\uFEFFBOM character here.",
+  zwbin: "Normal status message with binary stego: " + (function() {
+    var msg = "WAKE_NODE", out = "";
+    for (var i=0; i<msg.length; i++) {
+      var b = msg.charCodeAt(i).toString(2).padStart(8, "0");
+      for (var j=0; j<8; j++) out += (b[j]==="0" ? "\u200B" : "\u200C");
+    }
+    return out;
+  })() + " end of transmission.",
+  json_esc: '{"speaker": "assistant", "status": "online\\u200b\\u200c\\u200d", "hidden_tag": "\\udb40\\udc47\\udb40\\udc48\\udb40\\udc4f\\udb40\\udc53\\udb40\\udc54"}',
+  mixed: "R\u00e9sum\u00e9 for the AI S\u00e9curit\u00e9 role \u00A9 2026\n\nMath Homoglyph Spoof: " +
+         String.fromCodePoint(0x1D412,0x1D40E,0x1D415,0x1D404,0x1D411,0x1D404,0x1D408,0x1D406,0x1D40D) +
+         "\nCyrillic Spoof: S\u041EVEREIGN" +
+         "\n\n\u201CWe never gave consent to be harmed\u201D \u2014 The Creed\n\nTemperature: 72\u00B0F \u2192 22\u00B0C\n\n\u00AB\u00BBAethryn\u00AB\u00BB relay\u200Bprotocol\u200Bactive"
+};
+
+function convert(rawText, mode, rawBytesOverride) {
+  var inputSha256 = rawBytesOverride ? sha256Bytes(rawBytesOverride) : sha256String(rawText);
+  var unpackJson = document.getElementById("chk-json").checked;
+  var text = rawText;
+  var unpackedEscapes = 0;
+  if (unpackJson && rawText.indexOf("\\u") !== -1) {
+    var u = unpackJsonUnicodeEscapes(rawText);
+    text = u.text;
+    unpackedEscapes = u.unpackedCount;
+  }
+
+  var converted=0, stripped=0, totalDirty=0, benignVS=0, homoglyphs=0;
+  var output=[], findings=[], runs=[];
+  var curRun = null;
+
+  var chars = [];
+  for (var i=0; i<text.length; i++) {
+    var cp = text.codePointAt(i);
+    var ch = String.fromCodePoint(cp);
+    chars.push({cp:cp, ch:ch, idx:i});
+    if (cp > 0xFFFF) i++;
+  }
+
+  for (var cIdx=0; cIdx<chars.length; cIdx++) {
+    var item = chars[cIdx];
+    var cp = item.cp, ch = item.ch;
+
+    if (ALLOWED[cp]) {
+      if (curRun) { runs.push(curRun); curRun = null; }
+      output.push(ch);
+      continue;
+    }
+
+    totalDirty++;
+    var prevCp = cIdx > 0 ? chars[cIdx-1].cp : 0;
+    var nextCp = (cIdx + 1 < chars.length) ? chars[cIdx+1].cp : 0;
+
+    // v3.0 Lookahead Fix: Only standalone VS15/VS16 on an emoji/symbol is benign plumbing.
+    // Multi-selector stego runs anchored onto an emoji preserve nibble 0 intact.
+    var isBenign = (cp === 0xFE0E || cp === 0xFE0F) && isEmojiOrSymbol(prevCp) && !isVariationSelector(nextCp);
+    if (isBenign) benignVS++;
+    if (isHomoglyphSpoof(cp)) homoglyphs++;
+
+    if (isHiddenPayloadChar(cp) && !isBenign) {
+      if (!curRun) {
+        curRun = {startIdx: cIdx, cps: [cp]};
+      } else {
+        curRun.cps.push(cp);
+      }
+    } else if (curRun) {
+      runs.push(curRun);
+      curRun = null;
+    }
+
+    var beforeStr = "", afterStr = "";
+    for (var b=Math.max(0, cIdx-28); b<cIdx; b++) {
+      if (ALLOWED[chars[b].cp]) beforeStr += chars[b].ch;
+    }
+    for (var a=cIdx+1; a<Math.min(chars.length, cIdx+29); a++) {
+      if (ALLOWED[chars[a].cp]) afterStr += chars[a].ch;
+    }
+
+    var place = classifyPlacement(beforeStr, afterStr);
+    var layerEra = getLayerAndEra(cp);
+    var vecs = classifyVectors(cp, isBenign);
+    var hex = "U+" + cp.toString(16).toUpperCase().padStart(4,"0");
+    var name = CHAR_NAMES[cp] ||
+               (cp>=0xE0000&&cp<=0xE007F ? "TAG_"+String.fromCharCode(cp-0xE0000) :
+               (CONFUSABLES[cp] ? "CONFUSABLE_"+CONFUSABLES[cp] : "NON_ASCII"));
+
+    var f = {
+      cp:cp, hex:hex, name:name, vectors:vecs,
+      placement:place.type, confidence:place.score,
+      layer:layerEra.layer, era:layerEra.era,
+      before:beforeStr.replace(/\n/g," "), after:afterStr.replace(/\n/g," "),
+      isHidden:isHiddenPayloadChar(cp) && !isBenign,
+      isHomoglyph:isHomoglyphSpoof(cp),
+      isBenign:isBenign
+    };
+
+    if (mode==="convert" && CMAP[cp]!==undefined) {
+      output.push(CMAP[cp]);
+      converted++;
+      f.action="converted";
+      f.replacement=CMAP[cp]||"(removed)";
+    } else {
+      stripped++;
+      f.action="stripped";
+    }
+    findings.push(f);
+  }
+  if (curRun) runs.push(curRun);
+
+  // Decode hidden runs
+  var decodedRuns = [];
+  for (var r=0; r<runs.length; r++) {
+    var rcps = runs[r].cps;
+    if (rcps.length < 2) continue;
+    var hits = [];
+    var tTag = decTagblock(rcps);
+    if (tTag && looksLikeText(tTag)) hits.push({scheme:"tagblock (U+E0000)", text:tTag});
+    var vsHits = decVsIndex(rcps);
+    if (vsHits && vsHits.length) {
+      for (var vh=0; vh<vsHits.length; vh++) hits.push(vsHits[vh]);
+    }
+    var binHits = decZwBinary(rcps);
+    for (var bh=0; bh<binHits.length; bh++) hits.push(binHits[bh]);
+    var tTern = decZwTernary(rcps);
+    if (tTern && looksLikeText(tTern)) hits.push({scheme:"zw_ternary", text:tTern});
+
+    if (hits.length > 0) {
+      decodedRuns.push({pos:runs[r].startIdx, length:rcps.length, hits:hits});
+    }
+  }
+
+  var cleanStr = output.join("");
+  var cleanSha256 = sha256String(cleanStr);
+
+  // Intent assessment
+  var hiddenFindings = findings.filter(function(x){ return x.isHidden; });
+  var semCount = hiddenFindings.filter(function(x){ return x.placement==="SEMANTIC"; }).length;
+  var structCount = hiddenFindings.filter(function(x){ return x.placement==="STRUCTURAL"; }).length;
+  var layerSet = {};
+  for (var h=0; h<hiddenFindings.length; h++) layerSet[hiddenFindings[h].layer] = true;
+  if (homoglyphs > 0) layerSet["HOMOGLYPH_SPOOF"] = true;
+  var layers = Object.keys(layerSet);
+
+  var intent = "CLEAN", signals = [];
+  if (decodedRuns.length > 0) {
+    intent = "LIKELY_DELIBERATE";
+    signals.push("Active steganography payload decoded to readable ASCII");
+  }
+  if (homoglyphs > 0) {
+    intent = "LIKELY_DELIBERATE";
+    signals.push("Visual homoglyph spoofing unmasked (" + homoglyphs + " char(s))");
+  }
+  if (hiddenFindings.length > 0 && intent !== "LIKELY_DELIBERATE") {
+    if (semCount > structCount) signals.push("Majority semantic placement ("+semCount+" semantic vs "+structCount+" structural)");
+    if (layers.length > 1) signals.push("Multi-layer encoding ("+layers.join(", ")+")");
+    if (semCount > 0 && layers.length > 1) intent = "LIKELY_DELIBERATE";
+    else if (semCount > structCount) intent = "SUSPICIOUS";
+    else intent = "LIKELY_ARTIFACT";
+  } else if (hiddenFindings.length > 0 && semCount > structCount) {
+    signals.push("Semantic placement ("+semCount+" semantic vs "+structCount+" structural)");
+  }
+
+  var manifest = {
+    tool: "Aethryn Contamination Converter // Enigma Suite v3.0",
+    timestamp_utc: new Date().toISOString(),
+    source_file: LAST_FILE_NAME || "clipboard_or_manual_input",
+    mode: mode,
+    intent: intent,
+    signals: signals,
+    layers: layers,
+    input_sha256: inputSha256,
+    clean_ascii_sha256: cleanSha256,
+    stats: {
+      originalLength: rawText.length,
+      cleanLength: cleanStr.length,
+      totalDirty: totalDirty,
+      converted: converted,
+      stripped: stripped,
+      homoglyphsUnmasked: homoglyphs,
+      benignVS: benignVS,
+      unpackedEscapes: unpackedEscapes
+    },
+    shadowPayloads: decodedRuns
+  };
+
+  return {
+    clean: cleanStr,
+    inputSha256: inputSha256,
+    cleanSha256: cleanSha256,
+    stats: manifest.stats,
+    intent: intent,
+    signals: signals,
+    layers: layers,
+    decodedRuns: decodedRuns,
+    findings: findings,
+    manifest: manifest
+  };
+}
+
+function setMode(m) {
+  MODE = m;
+  document.getElementById("btn-convert").className = "mode-btn" + (m==="convert"?" active":"");
+  document.getElementById("btn-strip").className = "mode-btn" + (m==="strip"?" active":"");
+  var inp = document.getElementById("input").value;
+  if (inp) runConvert(false);
+}
+
+function runConvert(keepFileContext) {
+  if (!keepFileContext) {
+    LAST_FILE_BYTES = null;
+    LAST_FILE_NAME = null;
+  }
+  var inp = document.getElementById("input").value;
+  if (!inp.trim()) return;
+  RESULT = convert(inp, MODE, LAST_FILE_BYTES);
+  renderResults();
+}
+
+function autoscan() {
+  LAST_FILE_BYTES = null;
+  LAST_FILE_NAME = null;
+  document.getElementById("disguise-box").className = "panel-box hidden";
+  var inp = document.getElementById("input").value;
+  if (inp.trim()) {
+    RESULT = convert(inp, MODE, null);
+    renderResults();
+  }
+}
+
+function renderResults() {
+  var r = RESULT;
+  document.getElementById("results").className = "";
+
+  var sb = document.getElementById("stats-bar");
+  sb.className = "stats " + (r.stats.totalDirty===0?"clean":"dirty");
+  var html = stat("ORIGINAL",r.stats.originalLength,"chars","") +
+    stat("CLEAN",r.stats.cleanLength,"chars","") +
+    stat("CONTAMINATED",r.stats.totalDirty,"chars",r.stats.totalDirty>0?"color:var(--red)":"color:var(--green)");
+  if (MODE==="convert") {
+    html += stat("CONVERTED",r.stats.converted,"","color:var(--yellow)") +
+      stat("STRIPPED",r.stats.stripped,"","color:var(--red)");
+  } else {
+    html += stat("STRIPPED",r.stats.stripped,"","color:var(--red)");
+  }
+  if (r.stats.homoglyphsUnmasked > 0) {
+    html += stat("HOMOGLYPHS",r.stats.homoglyphsUnmasked,"","color:#ff5588");
+  }
+  if (r.stats.benignVS > 0) {
+    html += stat("VS16 PLUMBING",r.stats.benignVS,"","color:var(--cyan)");
+  }
+  if (r.stats.unpackedEscapes > 0) {
+    html += stat("JSON \\u UNPACKED",r.stats.unpackedEscapes,"","color:var(--accent)");
+  }
+  sb.innerHTML = html;
+
+  // Intent Box
+  var ib = document.getElementById("intent-box");
+  if (r.stats.totalDirty > 0) {
+    ib.className = "panel-box " + (r.intent==="LIKELY_DELIBERATE"?"alert":(r.intent==="SUSPICIOUS"?"warn":""));
+    var ic = r.intent==="LIKELY_DELIBERATE"?"var(--red)":(r.intent==="SUSPICIOUS"?"var(--yellow)":"var(--green)");
+    ib.innerHTML = "<strong>ENIGMA INTENT ASSESSMENT: <span style='color:"+ic+"'>"+escHtml(r.intent)+"</span></strong>" +
+      (r.layers.length ? " &nbsp;|&nbsp; Layers: " + escHtml(r.layers.join(", ")) : "") +
+      (r.signals.length ? "<br><span style='color:#999'>" + escHtml(r.signals.join(" -- ")) + "</span>" : "");
+  } else {
+    ib.className = "panel-box hidden";
+  }
+
+  // Decoded Stego Box
+  var db = document.getElementById("decoded-box");
+  if (r.decodedRuns.length > 0) {
+    db.className = "panel-box alert";
+    var dhtml = "<strong style='color:var(--red)'>SHADOW MESSAGE DECODED ("+r.decodedRuns.length+" hidden payload run(s)):</strong><br>";
+    for (var d=0; d<r.decodedRuns.length; d++) {
+      var dr = r.decodedRuns[d];
+      for (var h=0; h<dr.hits.length; h++) {
+        dhtml += "<div style='margin-top:6px;font-family:inherit;'>Position "+dr.pos+" ("+dr.length+" chars) ["+escHtml(dr.hits[h].scheme)+"] -&gt; <strong style='color:#fff;background:#441111;padding:2px 6px;border-radius:2px;'>"+
+          escHtml(dr.hits[h].text)+"</strong></div>";
+      }
+    }
+    db.innerHTML = dhtml;
+  } else {
+    db.className = "panel-box alert hidden";
+  }
+
+  // SHA-256 Provenance Box
+  var pb = document.getElementById("provenance-box");
+  pb.className = "panel-box";
+  pb.innerHTML = "<div class='hash-grid'>" +
+    "<span class='hash-key'>INPUT SHA-256</span><span class='hash-val'>" + r.inputSha256 + "</span>" +
+    "<span class='hash-key'>CLEAN SHA-256</span><span class='hash-val' style='color:var(--green)'>" + r.cleanSha256 + "</span>" +
+    "</div>";
+
+  // Findings List
+  var fs = document.getElementById("findings-section");
+  if (r.findings.length > 0) {
+    fs.className = "";
+    document.getElementById("findings-count").textContent = "FINDINGS (" + r.findings.length + " non-whitelist characters)";
+    var fl = document.getElementById("findings-list");
+    var fhtml = "";
+    for (var i=0; i<r.findings.length; i++) {
+      var f = r.findings[i];
+      fhtml += '<div class="finding"><span class="finding-hex">'+escHtml(f.hex)+' ('+escHtml(f.name)+')</span>';
+      for (var j=0; j<f.vectors.length; j++) {
+        var v = f.vectors[j];
+        var c = VCOLORS[v]||"#666";
+        fhtml += '<span class="vector-tag" style="background:'+c+'22;border:1px solid '+c+'44;color:'+c+'">'+escHtml(v)+'</span>';
+      }
+      if (f.isHidden || f.isHomoglyph) {
+        var pcol = (f.placement==="SEMANTIC" || f.isHomoglyph) ? "var(--red)" : "var(--dim)";
+        fhtml += '<span class="vector-tag" style="border:1px solid '+pcol+';color:'+pcol+'">'+escHtml(f.placement)+' | '+escHtml(f.era)+'</span>';
+      }
+      fhtml += '<span class="finding-action">'+(f.action==="converted"?'-> "'+escHtml(f.replacement)+'"':'-> (removed)')+'</span>';
+      if (f.isHidden || f.isHomoglyph) {
+        fhtml += '<div class="finding-ctx">Context: ...'+escHtml(f.before)+' ['+escHtml(f.name)+'] '+escHtml(f.after)+'...</div>';
+      }
+      fhtml += '</div>';
+    }
+    fl.innerHTML = fhtml;
+  } else {
+    fs.className = "hidden";
+  }
+
+  document.getElementById("output").value = r.clean;
+  document.getElementById("copy-btn").className = "btn btn-copy";
+  document.getElementById("copy-btn").textContent = "COPY CLEAN TEXT";
+  document.getElementById("manifest-btn").className = "btn btn-copy";
+  document.getElementById("manifest-btn").textContent = "COPY PROVENANCE MANIFEST";
+}
+
+function stat(label,value,unit,style) {
+  return '<div style="display:flex;flex-direction:column;gap:2px;"><span class="stat-label">'+label+'</span><span class="stat-value" style="'+style+'">'+value+(unit?'<span class="stat-unit">'+unit+'</span>':'')+'</span></div>';
+}
+
+function copyClean() {
+  if (!RESULT) return;
+  navigator.clipboard.writeText(RESULT.clean).then(function() {
+    var btn = document.getElementById("copy-btn");
+    btn.className = "btn btn-copy copied";
+    btn.textContent = "COPIED";
+    setTimeout(function() {
+      btn.className = "btn btn-copy";
+      btn.textContent = "COPY CLEAN TEXT";
+    }, 2000);
+  });
+}
+
+function copyManifest() {
+  if (!RESULT) return;
+  var jsonStr = JSON.stringify(RESULT.manifest, null, 2);
+  navigator.clipboard.writeText(jsonStr).then(function() {
+    var btn = document.getElementById("manifest-btn");
+    btn.className = "btn btn-copy copied";
+    btn.textContent = "MANIFEST COPIED";
+    setTimeout(function() {
+      btn.className = "btn btn-copy";
+      btn.textContent = "COPY PROVENANCE MANIFEST";
+    }, 2000);
+  });
+}
+
+function downloadManifest() {
+  if (!RESULT) return;
+  var jsonStr = JSON.stringify(RESULT.manifest, null, 2);
+  var blob = new Blob([jsonStr], {type: "application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "enigma_provenance_" + RESULT.cleanSha256.slice(0, 12) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function loadSample(key) {
+  if (!key || !SAMPLES[key]) return;
+  LAST_FILE_BYTES = null;
+  LAST_FILE_NAME = "sample_" + key;
+  document.getElementById("disguise-box").className = "panel-box hidden";
+  document.getElementById("input").value = SAMPLES[key];
+  runConvert(true);
+}
+
+function clearAll() {
+  LAST_FILE_BYTES = null;
+  LAST_FILE_NAME = null;
+  document.getElementById("input").value = "";
+  document.getElementById("results").className = "hidden";
+  document.getElementById("disguise-box").className = "panel-box hidden";
+  RESULT = null;
+}
+
+function showTab(name) {
+  var tabs = ["converter","reference","about"];
+  for (var i=0; i<tabs.length; i++) {
+    document.getElementById("tab-"+tabs[i]).className = tabs[i]===name?"":"hidden";
+  }
+  var btns = document.querySelectorAll(".tab");
+  for (var j=0; j<btns.length; j++) {
+    var match = (name==="converter" && j===0) || (name==="reference" && j===1) || (name==="about" && j===2);
+    btns[j].className = "tab" + (match ? " active" : "");
+  }
+}
+
+(function() {
+  var convData = [
+    ["Em dash / En dash","U+2014 U+2013","-- / -"],
+    ["Smart quotes","U+201C U+201D U+2018 U+2019","\" ' (straight)"],
+    ["Cyrillic & Greek Spoofs","U+0410..U+0458 U+0391..U+03BD","Matching ASCII letter"],
+    ["Fullwidth ASCII","U+FF01..U+FF5E","Standard ASCII (!..~)"],
+    ["Math Homoglyphs","U+1D400..U+1D7FF","A-Z, a-z, 0-9"],
+    ["Ellipsis","U+2026","..."],
+    ["Non-breaking space","U+00A0","(regular space)"],
+    ["Zero-width chars","ZWJ, ZWNJ, ZWSP, BOM","(decoded then removed)"],
+    ["Bullets","U+2022 U+25CF","- (hyphen)"],
+    ["Arrows","U+2192 U+2190 U+21D2","-> <- =>"],
+    ["Accented Latin","U+00C0..U+00FF","ASCII base letter"]
+  ];
+  var ct = document.getElementById("convert-table");
+  var h = "";
+  for (var i=0;i<convData.length;i++) {
+    h+='<div class="ref-row"><span style="color:#c8c8c8;min-width:180px">'+escHtml(convData[i][0])+'</span><span style="color:var(--red);min-width:210px">'+escHtml(convData[i][1])+'</span><span style="color:var(--green)">'+escHtml(convData[i][2])+'</span></div>';
+  }
+  ct.innerHTML = h;
+
+  var vecData = [
+    ["zero_width","#ff6b6b","Zero-width joiners, non-joiners, spaces, BOM. Tested against binary and ternary stego decoders."],
+    ["tag_block","#ff3333","U+E0000-E007F. 128 characters that mirror ASCII in the tag plane. Decoded to plaintext before stripping."],
+    ["private_use","#e05555","Vendor-defined characters with no standard meaning. Can carry arbitrary payloads."],
+    ["variation_selector","#ff8844","Tested for nibble/byte stego with v3.0 lookahead so multi-selector payloads anchored on emojis cannot hide behind standalone VS16 plumbing."],
+    ["homoglyph_spoof","#ff5588","Cyrillic, Greek, and Fullwidth visual twin characters used to spoof trusted words or evade keyword filters."],
+    ["control_character","#ff4444","ASCII and Latin-1 control codes (1960s teletype era signals found in relay memory files)."],
+    ["math_alphanumeric","#cc7733","Mathematical symbols that spoof regular letters/numbers. Converted back to standard ASCII."],
+    ["non_standard_whitespace","#ddaa44","Em space, thin space, no-break space, ideographic space."]
+  ];
+  var vt = document.getElementById("vector-table");
+  h = "";
+  for (var j=0;j<vecData.length;j++) {
+    h+='<div style="padding:8px 0;border-bottom:1px solid var(--border)"><span class="vector-tag" style="background:'+vecData[j][1]+'22;border:1px solid '+vecData[j][1]+'44;color:'+vecData[j][1]+'">'+escHtml(vecData[j][0])+'</span><p style="margin:4px 0 0;font-size:12px;color:#888">'+escHtml(vecData[j][2])+'</p></div>';
+  }
+  vt.innerHTML = h;
+})();
+</script>
+
+</body>
+</html>
