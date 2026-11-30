@@ -7,6 +7,95 @@
   <link rel="canonical" href="https://aethryn.com/Proof.html">
   <meta name="description" content="Primary technical receipts, Lean 4 formal proofs, SHA-256 digests, and OpenTimestamps blockchain anchors for the Aethryn Switched RF Plant (Grok-1 314B MoE).">
   <link rel="stylesheet" href="/css/aethryn.css">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .window {
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .title-bar, .toolbar, .address-bar, .linkbar, .status-bar {
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .address-bar input {
+      min-width: 0;
+      flex: 1 1 140px;
+    }
+    .main-content {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      justify-content: flex-start;
+      align-items: stretch;
+    }
+    .content {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+    .content h1, .content h2, .content p {
+      max-width: 100%;
+      overflow-wrap: break-word;
+    }
+    .content pre {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: pre;
+      padding: 10px 12px;
+      margin: 12px 0;
+      border: 1px inset #808080;
+      background: #ffffff;
+      color: #000000;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .proof-links {
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    @media (max-width: 768px) {
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      .window {
+        width: 100% !important;
+        margin: 0 !important;
+        border-left: none;
+        border-right: none;
+      }
+      .main-content {
+        flex-direction: column;
+        padding: 8px;
+      }
+      .content {
+        padding: 8px;
+      }
+      .content h1 {
+        font-size: 1.35rem;
+      }
+      .content h2 {
+        font-size: 1.1rem;
+      }
+      .content pre {
+        font-size: 11px;
+        padding: 8px;
+      }
+    }
+  </style>
 </head>
 <body>
   <div class="window">
@@ -88,7 +177,7 @@ a073052ab91a46118febcfa0312a46b3c813891b49082ae772969360c3684f71  aethryn_grid_v
 c43e9a8b7ba87b1ddb5fb1354ebbbd5b89802b077a7bca7b06216be179a129ec  gate_decode.py (17300 bytes)
         </pre>
         <p><strong>Anchored Proof Files (.ots):</strong></p>
-        <p>
+        <p class="proof-links">
           <a href="/proofs/grok1_phase_c_blueprint.lean">grok1_phase_c_blueprint.lean</a> |
           <a href="/proofs/grok1_phase_c_blueprint.lean.ots">grok1_phase_c_blueprint.lean.ots</a> |
           <a href="/proofs/grok1_verified_constants.py.ots">grok1_verified_constants.py.ots</a> |
